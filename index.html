@@ -538,6 +538,10 @@ function renderFilters() {
   });
 }
 
+function randomPool() {
+  return POSTS.filter((p) => p.tag === "стих");
+}
+
 function renderList() {
   const posts = visiblePosts();
   list.textContent = "";
@@ -554,11 +558,11 @@ function renderList() {
   }
 
   const randomBtn = document.getElementById("random-btn");
-  randomBtn.disabled = posts.length === 0;
+  randomBtn.disabled = randomPool().length === 0;
 }
 
 function showRandom() {
-  const posts = visiblePosts();
+  const posts = randomPool();
   if (posts.length === 0) return;
   let pick = posts[Math.floor(Math.random() * posts.length)];
   if (posts.length > 1 && pick === lastRandom) {
