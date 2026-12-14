@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Путеводитель по стихам и заметкам</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --text: #1f1d1a;
+    --muted: #6d675e;
+    --link: #2a5d8f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513;
+      --text: #e6e1d8;
+      --muted: #9b948a;
+      --link: #8ab8e6;
+    }
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--bg);
+  }
+  body {
+    margin: 0 auto;
+    padding: 20px 16px 32px;
+    max-width: 640px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.6;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .intro {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 17px;
+  }
+  article {
+    padding: 18px 0;
+  }
+  article + article {
+    border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  }
+  .tag {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  blockquote {
+    margin: 0 0 10px;
+    white-space: pre-line;
+  }
+  a {
+    color: var(--link);
+  }
+  .post-link {
+    display: inline-block;
+    padding: 4px 0;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+  .filter,
+  .random {
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.3;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .filter.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .random {
+    margin-left: auto;
+    color: var(--link);
+  }
+  .random:disabled {
+    color: var(--muted);
+    cursor: default;
+  }
+  .empty {
+    color: var(--muted);
+  }
+  .random-card {
+    position: relative;
+    margin: 0 0 6px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+  .random-card[hidden] {
+    display: none;
+  }
+  .random-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .random-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  footer {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+    color: var(--muted);
+    font-size: 17px;
+  }
+  footer a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="title"></h1>
+    <p class="intro" id="intro"></p>
+  </header>
+
+  <div class="controls" id="controls"></div>
+
+  <section class="random-card" id="random-card" hidden>
+    <span class="random-label" id="random-label">Случайный стих</span>
+    <button class="random-close" id="random-close" type="button" aria-label="Закрыть">×</button>
+    <div id="random-body"></div>
+  </section>
+
+  <main id="posts"></main>
+
+  <footer>
+    <span id="contact-label"></span>
+    <a id="contact-link" target="_blank" rel="noopener"></a>
+  </footer>
+
+<script>
+// ─── Всё, что нужно менять, — здесь ───────────────────────────────
+
+const CHANNEL = {
+  title: "Стихи и заметки",
+  intro: "Короткий путеводитель по каналу: стихи и личные записи.",
+  // Ссылка на личку автора
+  contactLabel: "Написать автору:",
+  contactUrl: "https://t.me/Olegdang47"
+};
+
+const CHANNEL_URL = "https://t.me/senva_tcopof";
+const POSTS = [
+  {
+    tag: "стихотворение",
+    text: "Ветер забыл, куда шёл,\nи остался у наших дверей.",
+    url: CHANNEL_URL + "/1"
+  },
+  {
+    tag: "заметка",
+    text: "Иногда тишина — это не пауза,\nа ответ, который уже давно готов.",
+    url: CHANNEL_URL + "/2"
+  },
+  {
+    tag: "личное",
+    text: "Записал это на остановке, пока ждал автобус\nи дослушивал любимую песню.",
+    url: CHANNEL_URL + "/3"
+  },
+  {
+    tag: "стихотворение",
+    text: "Город спит на плече у фонаря,\nи утро кажется чуть ближе, чем вчера.",
+    url: CHANNEL_URL + "/4"
+  },
+  {
+    tag: "заметка",
+    text: "Хорошие мысли приходят не по расписанию,\nа когда перестаёшь их звать.",
+    url: CHANNEL_URL + "/5"
+  },
+  {
+    tag: "личное",
+    text: "Сегодня впервые за долгое время\nвыключил телефон и просто смотрел в окно.",
+    url: CHANNEL_URL + "/6"
+  }
+];
+
+// ──────────────────────────────────────────────────────────────────
+
+document.getElementById("title").textContent = CHANNEL.title;
+document.getElementById("intro").textContent = CHANNEL.intro;
+document.title = CHANNEL.title;
+
+const list = document.getElementById("posts");
+const controls = document.getElementById("controls");
+const randomCard = document.getElementById("random-card");
+const randomLabel = document.getElementById("random-label");
+const randomBody = document.getElementById("random-body");
+
+let activeTag = null;
+let lastRandom = null;
+
+function uniqueTags() {
+  const seen = [];
+  for (const post of POSTS) {
+    if (!seen.includes(post.tag)) seen.push(post.tag);
+  }
+  return seen;
+}
+
+function visiblePosts() {
+  return activeTag === null ? POSTS : POSTS.filter((p) => p.tag === activeTag);
+}
+
+function makePostContent(post, container) {
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = "#" + post.tag;
+
+  const quote = document.createElement("blockquote");
+  quote.textContent = post.text;
+
+  const link = document.createElement("a");
+  link.className = "post-link";
+  link.href = post.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Читать в Telegram";
+
+  container.append(tag, quote, link);
+}
+
+function renderFilters() {
+  controls.querySelectorAll(".filter").forEach((b) => {
+    b.classList.toggle("active", (b.dataset.tag || null) === activeTag);
+    b.setAttribute("aria-pressed", (b.dataset.tag || null) === activeTag ? "true" : "false");
+  });
+}
+
+function renderList() {
+  const posts = visiblePosts();
+  list.textContent = "";
+  if (posts.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "Пока пусто.";
+    list.append(empty);
+  }
+  for (const post of posts) {
+    const item = document.createElement("article");
+    makePostContent(post, item);
+    list.append(item);
+  }
+
+  const randomBtn = document.getElementById("random-btn");
+  randomBtn.disabled = posts.length === 0;
+}
+
+function showRandom() {
+  const posts = visiblePosts();
+  if (posts.length === 0) return;
+  let pick = posts[Math.floor(Math.random() * posts.length)];
+  if (posts.length > 1 && pick === lastRandom) {
+    const others = posts.filter((p) => p !== lastRandom);
+    pick = others[Math.floor(Math.random() * others.length)];
+  }
+  lastRandom = pick;
+
+  randomLabel.textContent = "Случайный стих";
+  randomBody.textContent = "";
+  makePostContent(pick, randomBody);
+  randomCard.hidden = false;
+  randomCard.scrollIntoView({ block: "nearest" });
+}
+
+// Кнопки-фильтры: «Все» + по уникальным тегам
+const allBtn = document.createElement("button");
+allBtn.type = "button";
+allBtn.className = "filter";
+allBtn.textContent = "Все";
+allBtn.dataset.tag = "";
+allBtn.addEventListener("click", () => {
+  activeTag = null;
+  renderFilters();
+  renderList();
+});
+controls.append(allBtn);
+
+for (const tag of uniqueTags()) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "filter";
+  btn.textContent = "#" + tag;
+  btn.dataset.tag = tag;
+  btn.addEventListener("click", () => {
+    activeTag = tag;
+    renderFilters();
+    renderList();
+  });
+  controls.append(btn);
+}
+
+const randomBtn = document.createElement("button");
+randomBtn.type = "button";
+randomBtn.className = "random";
+randomBtn.id = "random-btn";
+randomBtn.textContent = "Случайный стих";
+randomBtn.addEventListener("click", showRandom);
+controls.append(randomBtn);
+
+document.getElementById("random-close").addEventListener("click", () => {
+  randomCard.hidden = true;
+});
+
+renderFilters();
+renderList();
+
+document.getElementById("contact-label").textContent = CHANNEL.contactLabel + " ";
+const contact = document.getElementById("contact-link");
+contact.href = CHANNEL.contactUrl;
+contact.textContent = "t.me/Olegdang47";
+</script>
+</body>
+</html>
